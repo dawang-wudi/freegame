@@ -17,6 +17,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlencode, urlparse, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+try:
+    from zh_names import localize_title as _localize_title
+except Exception:  # zh_names 缺失时退回英文
+    def _localize_title(title, platform="", log=None):
+        return title
 
 ROOT = Path(__file__).resolve().parent
 SENT_FILE = ROOT / "data" / "sent.json"
@@ -735,7 +740,7 @@ def sanitize_markdown_inline(raw: object, *, for_link_text: bool = False) -> str
 def make_push_text(game: dict) -> tuple[str, str]:
     """Human-readable notification; do not assume unknown Steam timezone."""
     platform = sanitize_log_text(game["platform"])
-    name = sanitize_log_text(game["title"])
+    name = _localize_title(sanitize_log_text(game["title"]), platform)
     title = f"🎁 {platform} 限免：{name[:65]}"
     lines = [
         f"游戏：{name}",
