@@ -77,6 +77,7 @@ jobs:
           # 注意：只保存 Secret、不取消注释，不会启用安卓推送。
           # NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           # ===========================================================
+          ZH_TITLES: "1"
           EPIC_COUNTRY: ${{ vars.EPIC_COUNTRY || 'CN' }}
           EPIC_LOCALE: ${{ vars.EPIC_LOCALE || 'zh-CN' }}
           MAX_PUSH: ${{ vars.MAX_PUSH || '8' }}
@@ -118,4 +119,5 @@ jobs:
         if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'test') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[scan now]')) }}
         env:
           BARK_URL: ${{ secrets.BARK_URL }}
+          ZH_TITLES: "1"
         run: python reminder.py
