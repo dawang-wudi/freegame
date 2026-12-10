@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """FreeGame Radar: Epic + Steam -> Bark (iOS) and ntfy (Android)."""
 from __future__ import annotations
 
@@ -890,12 +890,14 @@ def scan(now: datetime | None = None) -> None:
     limit = _parse_max_push()
     counts = {channel: 0 for channel in channels}
     failures = []
+    # EVERY_RUN_PUSH=1 时，每次检查都按原模板逐条重推当前可领的游戏（Epic/Steam 各自一条）
+    repush = os.environ.get("EVERY_RUN_PUSH", "").strip().lower() in {"1", "true", "yes", "on"}
     for game in games:
         if game.get("status") != "active" or game["id"] not in fresh_ids:
             continue
         title, body = make_push_text(game)
         for channel, endpoint in channels.items():
-            if game_is_sent(sent, channel, game, now) or counts[channel] >= limit:
+            if (not repush and game_is_sent(sent, channel, game, now)) or counts[channel] >= limit:
                 continue
             try:
                 send_to_channel(channel, endpoint, title, body, game["url"])
