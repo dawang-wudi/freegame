@@ -562,10 +562,11 @@ def normalize_bark_url(url: str) -> str:
     return urlunsplit(("https", netloc, encoded_path, "", ""))
 
 
-def bark_notify(url: str, title: str, message: str, jump_url: str) -> None:
+def bark_notify(url: str, title: str, message: str, jump_url: str,
+                platform: str = "") -> None:
     safe_endpoint = normalize_bark_url(url)
     safe_jump = sanitize_http_url(jump_url)
-    payload = json.dumps({
+    payload_obj = {
         "title": title,
         "body": message,
         "group": "免费游戏雷达",
@@ -573,7 +574,18 @@ def bark_notify(url: str, title: str, message: str, jump_url: str) -> None:
         "level": "active",
         "isArchive": "1",
         # Do not pass ttl: the user should control Bark history retention.
-    }, ensure_ascii=False).encode("utf-8")
+    }
+    if str(platform or "").strip().lower() == "epic":
+        # Epic 每周只换一次、过期就没了，用更显眼的方式提醒：
+        # 穿透专注模式(timeSensitive) + 闹钟音 + 持续响铃(call) + 最大音量 + 单独分组。
+        payload_obj.update({
+            "group": "Epic 限免",
+            "level": "timeSensitive",
+            "sound": "alarm",
+            "call": "1",
+            "volume": 10,
+        })
+    payload = json.dumps(payload_obj, ensure_ascii=False).encode("utf-8")
     for attempt in range(2):
         request = Request(safe_endpoint, data=payload, method="POST",
                           headers={"Content-Type": "application/json; charset=utf-8"})
@@ -715,9 +727,9 @@ def upgrade_old_game_state(sent: dict[str, str]) -> None:
 
 
 def send_to_channel(channel: str, endpoint: str, title: str,
-                    message: str, jump_url: str) -> None:
+                    message: str, jump_url: str, platform: str = "") -> None:
     if channel == "bark":
-        bark_notify(endpoint, title, message, jump_url)
+        bark_notify(endpoint, title, message, jump_url, platform)
     elif channel == "ntfy":
         ntfy_notify(endpoint, title, message, jump_url)
     else:
@@ -900,7 +912,8 @@ def scan(now: datetime | None = None) -> None:
             if (not repush and game_is_sent(sent, channel, game, now)) or counts[channel] >= limit:
                 continue
             try:
-                send_to_channel(channel, endpoint, title, body, game["url"])
+                send_to_channel(channel, endpoint, title, body, game["url"],
+                                str(game.get("platform") or ""))
             except (RuntimeError, ValueError) as exc:
                 failures.append(f"{channel} 通知失败：{type(exc).__name__}")
                 print("警告：", channel, "未推送成功，稍后将重试")
