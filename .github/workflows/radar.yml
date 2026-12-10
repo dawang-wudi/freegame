@@ -1,4 +1,4 @@
-# FreeGame Radar: auto-scan is enabled by default.
+﻿# FreeGame Radar: auto-scan is enabled by default.
 # Default notifications: only configured Secrets produce messages.
 # If BARK_URL is deleted, Epic/Steam scanning continues and sends no Bark message.
 # Android ntfy stays disabled until you uncomment both NTFY_TOPIC lines.
@@ -78,6 +78,7 @@ jobs:
           # NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           # ===========================================================
           ZH_TITLES: "1"
+          EVERY_RUN_PUSH: "1"
           EPIC_COUNTRY: ${{ vars.EPIC_COUNTRY || 'CN' }}
           EPIC_LOCALE: ${{ vars.EPIC_LOCALE || 'zh-CN' }}
           MAX_PUSH: ${{ vars.MAX_PUSH || '8' }}
@@ -113,11 +114,3 @@ jobs:
           else
             echo "No state changes to commit."
           fi
-
-      - name: Push reminder digest (every run)
-        continue-on-error: true
-        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'test') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[scan now]')) }}
-        env:
-          BARK_URL: ${{ secrets.BARK_URL }}
-          ZH_TITLES: "1"
-        run: python reminder.py
