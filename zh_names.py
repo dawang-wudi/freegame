@@ -121,10 +121,14 @@ def localize_title(title: str, platform: str = "", log=None) -> str:
         for candidate in (_steam_official, _machine):
             try:
                 zh = candidate(text) or ""
-            except Exception:  # 网络/格式异常都不该影响推送
+            except Exception as exc:  # 网络/格式异常都不该影响推送
+                if log:
+                    log(f"中文化失败({candidate.__name__}): {type(exc).__name__}: {exc}")
                 zh = ""
             if zh:
                 break
+        if log and not zh:
+            log(f"中文化: 未取到译名，保留英文 {text}")
         _cache[key] = zh
     if zh:
         if log:
