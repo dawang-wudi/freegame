@@ -582,7 +582,6 @@ def bark_notify(url: str, title: str, message: str, jump_url: str,
             "group": "Epic 限免",
             "level": "timeSensitive",
             "sound": "alarm",
-            "call": "1",
             "volume": 10,
         })
     payload = json.dumps(payload_obj, ensure_ascii=False).encode("utf-8")
@@ -749,10 +748,44 @@ def sanitize_markdown_inline(raw: object, *, for_link_text: bool = False) -> str
     return text
 
 
+def _epic_push_text(name: str, game: dict) -> tuple[str, str]:
+    """Epic 专用：标题更扎眼、正文加分隔线和倒计时，让人一眼看到。"""
+    title = f"🔥🔥 EPIC 限免｜{name[:46]}"
+    end = parse_date(str(game.get("end") or ""))
+    now = utc_now()
+    if end:
+        bijing = end.astimezone(timezone(timedelta(hours=8)))
+        seconds = int((end - now).total_seconds())
+        if seconds <= 0:
+            left = "已结束"
+        elif seconds < 3600:
+            left = f"只剩 {seconds // 60} 分钟"
+        elif seconds < 48 * 3600:
+            left = f"剩 {seconds // 3600} 小时"
+        else:
+            left = f"剩 {seconds // 86400} 天"
+        deadline = f"⏰ 截止：北京时间 {bijing.strftime('%m月%d日 %H:%M')}（{left}）"
+    else:
+        deadline = "⏰ 截止：以活动页面为准"
+    lines = [
+        "━━━━━━━━━━━━━━",
+        f"🎮 {name}",
+        "🛒 平台：Epic Games 官方限免",
+        "✅ 现在可免费领取，领了永久入库",
+        deadline,
+        "⚠️ Epic 每周四换免，过期无法补领",
+        "━━━━━━━━━━━━━━",
+        "👉 点这条通知，直接去领取页",
+    ]
+    return title, "\n".join(lines)
+
+
 def make_push_text(game: dict) -> tuple[str, str]:
     """Human-readable notification; do not assume unknown Steam timezone."""
     platform = sanitize_log_text(game["platform"])
     name = _localize_title(sanitize_log_text(game["title"]), platform)
+    if str(platform).strip().lower() == "epic":
+        return _epic_push_text(name, game)
     title = f"🎁 {platform} 限免：{name[:65]}"
     lines = [
         f"游戏：{name}",
