@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""每次扫描都推送一条提醒；临期时改用语义更强的通知级别。
+"""每次扫描都推送一条提醒；临期时改用语义更强的通知级别，游戏名尽量中文化。
 
 设计要点
 - 不改变 radar.py 的抓取与去重逻辑，只读它产出的 data/current.json。
 - 没有临期活动 → level=passive（静默进通知中心，不响铃）；
   有 36 小时内截止的活动 → level=timeSensitive（会响/穿透专注模式）。
-- 这样一天 4 次都有回执，但不会 4 次都吵你。
+- 游戏名走 zh_names.localize_title：Steam 官方简体中文名优先，查不到保留英文。
 """
 from __future__ import annotations
 
@@ -17,11 +17,18 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+try:
+    from zh_names import localize_title
+except Exception:  # zh_names.py 缺失也不影响推送
+    def localize_title(title, platform="", log=None):
+        return title
+
 ROOT = Path(__file__).resolve().parent
 CURRENT = ROOT / "data" / "current.json"
 BJT = timezone(timedelta(hours=8))
 URGENT_HOURS = 36
 MAX_LINES = 8
+NAME_LEN = 46
 LIST_URL = "https://github.com/dawang-wudi/freegame/blob/main/FREE_GAMES.md"
 
 
@@ -81,11 +88,7 @@ def main() -> int:
 
     now = datetime.now(timezone.utc)
     games = load_games()
-    items = []
-    for game in games:
-        end = parse_end(game)
-        items.append((end, game))
-    # 有明确截止时间的排前面，按剩余时间升序
+    items = [(parse_end(game), game) for game in games]
     items.sort(key=lambda x: (x[0] is None, x[0] or now))
 
     urgent = [g for end, g in items if end and timedelta(0) < (end - now) <= timedelta(hours=URGENT_HOURS)]
@@ -101,9 +104,10 @@ def main() -> int:
         title = f"🎁 免费游戏｜{head}"
         lines = []
         for end, game in items[:MAX_LINES]:
-            name = str(game.get("title") or "未知游戏").strip()
-            if len(name) > 42:
-                name = name[:41] + "…"
+            raw_name = str(game.get("title") or "未知游戏").strip()
+            name = localize_title(raw_name, str(game.get("platform") or ""), log=print)
+            if len(name) > NAME_LEN:
+                name = name[: NAME_LEN - 1] + "…"
             tail = f"{human_left(end, now)}（{human_deadline(end)}）" if end else "截止时间以页面为准"
             lines.append(f"· {game.get('platform', '')}｜{name}｜{tail}")
         if len(items) > MAX_LINES:
