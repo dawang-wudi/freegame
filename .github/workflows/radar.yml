@@ -112,3 +112,10 @@ jobs:
           else
             echo "No state changes to commit."
           fi
+
+      - name: Push reminder digest (every run)
+        continue-on-error: true
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'test') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[scan now]')) }}
+        env:
+          BARK_URL: ${{ secrets.BARK_URL }}
+        run: python reminder.py
