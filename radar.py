@@ -618,7 +618,8 @@ def bark_notify(url: str, title: str, message: str, jump_url: str,
         "body": message,
         "group": "免费游戏雷达",
         "url": safe_jump,
-        "level": "active",
+        # 全部用 timeSensitive：专注/静音模式下也不会被"静默投递"，会正常显示并响铃
+        "level": "timeSensitive",
         "isArchive": "1",
         # Do not pass ttl: the user should control Bark history retention.
     }
@@ -989,12 +990,17 @@ def scan(now: datetime | None = None) -> None:
     failures = []
     # EVERY_RUN_PUSH=1 时，每次检查都按原模板逐条重推当前可领的游戏（Epic/Steam 各自一条）
     repush = os.environ.get("EVERY_RUN_PUSH", "").strip().lower() in {"1", "true", "yes", "on"}
-    for game in games:
-        if game.get("status") != "active" or game["id"] not in fresh_ids:
-            continue
+    # 推送顺序：非 Epic 先发，Epic 最后发。iOS 通知中心按时间倒序，最后发的排最上面。
+    pending = [g for g in games if g.get("status") == "active" and g["id"] in fresh_ids]
+    pending.sort(key=lambda g: str(g.get("platform", "")).strip().lower() == "epic")
+    has_epic = any(str(g.get("platform", "")).strip().lower() == "epic" for g in pending)
+    for game in pending:
+        is_epic = str(game.get("platform", "")).strip().lower() == "epic"
         title, body = make_push_text(game)
         for channel, endpoint in channels.items():
-            if (not repush and game_is_sent(sent, channel, game, now)) or counts[channel] >= limit:
+            # 给 Epic 留一个名额，避免 Steam 太多把它挤掉（那样就沉到列表下面了）
+            cap = limit if (not has_epic or is_epic) else max(1, limit - 1)
+            if (not repush and game_is_sent(sent, channel, game, now)) or counts[channel] >= cap:
                 continue
             try:
                 send_to_channel(channel, endpoint, title, body, game["url"],
