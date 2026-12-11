@@ -1,4 +1,4 @@
-﻿# FreeGame Radar: auto-scan is enabled by default.
+# FreeGame Radar: auto-scan is enabled by default.
 # Default notifications: only configured Secrets produce messages.
 # If BARK_URL is deleted, Epic/Steam scanning continues and sends no Bark message.
 # Android ntfy stays disabled until you uncomment both NTFY_TOPIC lines.
@@ -79,6 +79,8 @@ jobs:
           # ===========================================================
           ZH_TITLES: "1"
           EVERY_RUN_PUSH: "1"
+          EPIC_EXTRA_REGIONS: "US,GB,JP"
+          EPIC_INCLUDE_FREE_ZERO: "1"
           EPIC_COUNTRY: ${{ vars.EPIC_COUNTRY || 'CN' }}
           EPIC_LOCALE: ${{ vars.EPIC_LOCALE || 'zh-CN' }}
           MAX_PUSH: ${{ vars.MAX_PUSH || '8' }}
