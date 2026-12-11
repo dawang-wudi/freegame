@@ -624,13 +624,10 @@ def bark_notify(url: str, title: str, message: str, jump_url: str,
         # Do not pass ttl: the user should control Bark history retention.
     }
     if str(platform or "").strip().lower() == "epic":
-        # Epic 每周只换一次、过期就没了，用更显眼的方式提醒：
-        # 穿透专注模式(timeSensitive) + 闹钟音 + 持续响铃(call) + 最大音量 + 单独分组。
+        # Epic 只保留独立分组（方便在通知中心单独成组、排在最上面）。
+        # 音效/音量都用默认值，跟 Steam 一致，不额外放大。
         payload_obj.update({
             "group": "Epic 限免",
-            "level": "timeSensitive",
-            "sound": "alarm",
-            "volume": 10,
         })
     payload = json.dumps(payload_obj, ensure_ascii=False).encode("utf-8")
     for attempt in range(2):
