@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """FreeGame Radar: Epic + Steam -> Bark (iOS) and ntfy (Android)."""
 from __future__ import annotations
 
@@ -205,7 +205,33 @@ def epic_link(item: dict, locale: str) -> str:
     )
 
 
-def parse_epic(data: dict, now: datetime, locale: str) -> list[dict]:
+def _zero_price_free_enabled() -> bool:
+    """0 元促销（原价 0 / 现价 0）是否也算免费；默认关闭，避免收一堆永久免费。"""
+    return os.environ.get("EPIC_INCLUDE_FREE_ZERO", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _epic_is_free(price: dict) -> bool:
+    original = price.get("originalPrice")
+    discount = price.get("discountPrice")
+    if not isinstance(original, (int, float)) or discount != 0:
+        return False
+    if original > 0:
+        return True
+    # Epic 的假日神秘游戏是「0 元 + 有促销窗口」，靠调用方的时间窗判断是否真在送。
+    return _zero_price_free_enabled()
+
+
+def _extra_regions(primary: str) -> list[str]:
+    raw = os.environ.get("EPIC_EXTRA_REGIONS", "")
+    out = []
+    for part in raw.split(","):
+        code = part.strip().upper()
+        if len(code) == 2 and code != primary and code not in out:
+            out.append(code)
+    return out
+
+
+def parse_epic(data: dict, now: datetime, locale: str, region: str = "") -> list[dict]:
     # Unexpected response shapes must not be treated as an empty promotion list.
     if not isinstance(data, dict):
         raise ValueError("Epic 促销接口响应格式异常")
@@ -221,10 +247,8 @@ def parse_epic(data: dict, now: datetime, locale: str) -> list[dict]:
             continue
         raw_price = item.get("price")
         price = (raw_price.get("totalPrice") if isinstance(raw_price, dict) else None) or {}
-        if not (isinstance(price.get("originalPrice"), (int, float))
-                and price["originalPrice"] > 0
-                and price.get("discountPrice") == 0):
-            continue  # Ignore permanently free games and paid games.
+        if not _epic_is_free(price):
+            continue  # 只收“现价 0”的活动；0 元促销由 EPIC_INCLUDE_FREE_ZERO 决定
         promotions = item.get("promotions")
         groups = (promotions.get("promotionalOffers") if isinstance(promotions, dict) else None) or []
         matched = False
@@ -246,6 +270,7 @@ def parse_epic(data: dict, now: datetime, locale: str) -> list[dict]:
                     "start": start.isoformat(),
                     "end": end.isoformat(),
                     "note": "Epic 官方限时免费；领取时请核对账号所在地区。",
+                    "regions": [region] if region else [],
                 })
                 matched = True
                 break
@@ -317,13 +342,15 @@ def collect_games(now: datetime) -> tuple[list[dict], list[str], set[str]]:
     )
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        epic_future = pool.submit(lambda: parse_epic(fetch_json(epic_url), now, locale))
+        epic_future = pool.submit(lambda: parse_epic(fetch_json(epic_url), now, locale, country))
         steam_future = pool.submit(get_gamerpower, "Steam")
 
+        epic_ok = False
         try:
             games.extend(epic_future.result())
             successes += 1
             verified.add("Epic")
+            epic_ok = True
         except (RuntimeError, ValueError, TypeError, AttributeError, KeyError) as exc:
             errors.append(f"Epic 官方接口失败：{type(exc).__name__}")
             try:
@@ -340,9 +367,29 @@ def collect_games(now: datetime) -> tuple[list[dict], list[str], set[str]]:
         except (RuntimeError, ValueError, TypeError) as exc:
             errors.append(f"Steam 数据源失败：{type(exc).__name__}")
 
+        # 额外区域：抓「锁国区」的限免（默认不查，由 EPIC_EXTRA_REGIONS 显式开启）。
+        if epic_ok:
+            for region in _extra_regions(country):
+                try:
+                    extra_url = EPIC_API + "?" + urlencode(
+                        {"locale": locale, "country": region, "allowCountries": region})
+                    games.extend(parse_epic(fetch_json(extra_url), now, locale, region))
+                except (RuntimeError, ValueError, TypeError, AttributeError, KeyError) as exc:
+                    errors.append(f"Epic {region} 区查询失败：{type(exc).__name__}")
+
     if not successes:
         raise RuntimeError("所有来源均不可用，取消更新以免覆盖有效状态")
-    unique = {g["id"]: g for g in games}
+    merged: dict[str, dict] = {}
+    for game in games:
+        seen = merged.get(game["id"])
+        if seen is None:
+            merged[game["id"]] = game
+            continue
+        regions = seen.setdefault("regions", [])
+        for code in game.get("regions") or []:
+            if code and code not in regions:
+                regions.append(code)
+    unique = merged
     return sorted(unique.values(), key=lambda g: (g["platform"], g["title"].casefold())), errors, verified
 
 
@@ -774,6 +821,11 @@ def _epic_push_text(name: str, game: dict) -> tuple[str, str]:
         "✅ 现在可免费领取，领了永久入库",
         deadline,
         "⚠️ Epic 每周四换免，过期无法补领",
+    ]
+    regions = game.get("regions") or []
+    if regions and "CN" not in regions:
+        lines.append("🌍 国区未上架，仅 " + " / ".join(regions) + " 区可领")
+    lines += [
         "━━━━━━━━━━━━━━",
         "👉 点这条通知，直接去领取页",
     ]
