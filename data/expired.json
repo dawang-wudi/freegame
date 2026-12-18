@@ -1,5 +1,23 @@
 [
   {
+    "id": "epic:b5d4165634b946f2a40e5162a7b6288f:2026-12-17",
+    "platform": "Epic",
+    "title": "My Time at Sandrock",
+    "url": "https://store.epicgames.com/zh-CN/p/my-time-at-sandrock",
+    "start": "2026-12-17T16:00:00+00:00",
+    "end": "2026-12-18T16:00:00+00:00",
+    "note": "Epic 官方限时免费；领取时请核对账号所在地区。",
+    "regions": [
+      "CN",
+      "US",
+      "GB",
+      "JP"
+    ],
+    "added_at": "2026-12-17T22:48:00.789672+00:00",
+    "invalid_reason": "已到截止时间",
+    "invalid_at": "2026-12-18T16:00:00+00:00"
+  },
+  {
     "id": "epic:641526672f1141f68b0c0d2ae293e523:2026-12-10",
     "platform": "Epic",
     "title": "Skull and Bones Deluxe Edition",
