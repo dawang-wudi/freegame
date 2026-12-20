@@ -4,35 +4,38 @@
 
 > 🕒 **加入时间**指本雷达首次收录时间；Epic 已知起止时间显示为北京时间。 Steam 未提供时区的截止时间保留来源原文，不擅自换算。
 
-**当前：3 款可领取 · 11 款已失效 · 0 款待核实**
+**当前：2 款可领取 · 13 款已失效 · 0 款待核实**
 
-## ✅ 正在免费领取（3）
+## ✅ 正在免费领取（2）
 
 ### Epic（1）
 
-- **[1000xRESIST](https://store.epicgames.com/zh-CN/p/1000xresist-fd0537)**
-  - 📥 **加入时间**：2026-12-20 01:37（北京时间）
-  - 🕓 **活动开始**：2026-12-20 00:00（北京时间）
-  - ⏳ **截止时间**：2026-12-21 00:00（北京时间）
+- **[Graveyard Keeper](https://store.epicgames.com/zh-CN/p/graveyard-keeper-fa5116)**
+  - 📥 **加入时间**：2026-12-21 01:49（北京时间）
+  - 🕓 **活动开始**：2026-12-21 00:00（北京时间）
+  - ⏳ **截止时间**：2026-12-22 00:00（北京时间）
   - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
 
-### Steam（2）
+### Steam（1）
 
 - **[Dwarven Realms (Steam) Key Giveaway](https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway)**
   - 📥 **加入时间**：2026-10-10 21:37（北京时间）
   - ⏳ **截止时间**：未公布（请以活动页面为准）
   - ℹ️ GamerPower 第三方活动；可能需领码、额外账号或满足地区条件。
 
-- **[Vampire Party (Steam) Giveaway](https://www.gamerpower.com/open/vampire-party-steam-giveaway)**
-  - 📥 **加入时间**：2026-12-19 06:45（北京时间）
-  - ⏳ **截止时间**：2026-12-20 23:59（来源未注明时区）
-  - ℹ️ GamerPower 第三方活动；可能需领码、额外账号或满足地区条件。
-
-## ⛔ 已结束 / 已失效（11）
+## ⛔ 已结束 / 已失效（13）
 
 > 保留最近 60 天内最多 80 条失效记录。“来源不再列出”表示本雷达已无法确认该优惠，并非官方宣布结束。
 
-### Epic（7）
+### Epic（8）
+
+- **[1000xRESIST](https://store.epicgames.com/zh-CN/p/1000xresist-fd0537)**
+  - 📥 **加入时间**：2026-12-20 01:37（北京时间）
+  - 🕓 **活动开始**：2026-12-20 00:00（北京时间）
+  - ⏳ **截止时间**：2026-12-21 00:00（北京时间）
+  - ⛔ **状态**：已到截止时间
+  - 📅 **记录时间**：2026-12-21 00:00（北京时间）
+  - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
 
 - **[PlateUp!](https://store.epicgames.com/zh-CN/p/plateup-a99631)**
   - 📥 **加入时间**：2026-12-19 06:45（北京时间）
@@ -90,7 +93,14 @@
   - 📅 **记录时间**：2026-10-22 23:00（北京时间）
   - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
 
-### Steam（4）
+### Steam（5）
+
+- **[Vampire Party (Steam) Giveaway](https://www.gamerpower.com/open/vampire-party-steam-giveaway)**
+  - 📥 **加入时间**：2026-12-19 06:45（北京时间）
+  - ⏳ **截止时间**：2026-12-20 23:59（来源未注明时区）
+  - ⛔ **状态**：来源不再列出
+  - 📅 **记录时间**：2026-12-21 01:49（北京时间）
+  - ℹ️ GamerPower 第三方活动；可能需领码、额外账号或满足地区条件。
 
 - **[Breathedge (Steam) Key Giveaway](https://www.gamerpower.com/open/breathedge-steam-key-giveaway)**
   - 📥 **加入时间**：2026-12-19 06:45（北京时间）
