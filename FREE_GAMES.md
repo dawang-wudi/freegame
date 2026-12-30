@@ -4,30 +4,31 @@
 
 > 🕒 **加入时间**指本雷达首次收录时间；Epic 已知起止时间显示为北京时间。 Steam 未提供时区的截止时间保留来源原文，不擅自换算。
 
-**当前：2 款可领取 · 20 款已失效 · 0 款待核实**
+**当前：1 款可领取 · 22 款已失效 · 0 款待核实**
 
-## ✅ 正在免费领取（2）
+## ✅ 正在免费领取（1）
 
 ### Epic（1）
+
+- **[Another Crab's Treasure](https://store.epicgames.com/zh-CN/p/another-crabs-treasure-643c46)**
+  - 📥 **加入时间**：2026-12-31 07:47（北京时间）
+  - 🕓 **活动开始**：2026-12-31 00:00（北京时间）
+  - ⏳ **截止时间**：2027-01-01 00:00（北京时间）
+  - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
+
+## ⛔ 已结束 / 已失效（22）
+
+> 保留最近 60 天内最多 80 条失效记录。“来源不再列出”表示本雷达已无法确认该优惠，并非官方宣布结束。
+
+### Epic（16）
 
 - **[The Survivalists](https://store.epicgames.com/zh-CN/p/the-survivalists-a43bfc)**
   - 📥 **加入时间**：2026-12-30 04:46（北京时间）
   - 🕓 **活动开始**：2026-12-30 00:00（北京时间）
   - ⏳ **截止时间**：2026-12-31 00:00（北京时间）
+  - ⛔ **状态**：已到截止时间
+  - 📅 **记录时间**：2026-12-31 00:00（北京时间）
   - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
-
-### Steam（1）
-
-- **[Dwarven Realms (Steam) Key Giveaway](https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway)**
-  - 📥 **加入时间**：2026-10-10 21:37（北京时间）
-  - ⏳ **截止时间**：未公布（请以活动页面为准）
-  - ℹ️ GamerPower 第三方活动；可能需领码、额外账号或满足地区条件。
-
-## ⛔ 已结束 / 已失效（20）
-
-> 保留最近 60 天内最多 80 条失效记录。“来源不再列出”表示本雷达已无法确认该优惠，并非官方宣布结束。
-
-### Epic（15）
 
 - **[Alien: Isolation](https://store.epicgames.com/zh-CN/p/alien-isolation)**
   - 📥 **加入时间**：2026-12-29 07:21（北京时间）
@@ -149,7 +150,14 @@
   - 📅 **记录时间**：2026-12-04 00:00（北京时间）
   - ℹ️ Epic 官方限时免费；领取时请核对账号所在地区。
 
-### Steam（5）
+### Steam（6）
+
+- **[Dwarven Realms (Steam) Key Giveaway](https://www.gamerpower.com/open/dwarven-realms-steam-key-giveaway)**
+  - 📥 **加入时间**：2026-10-10 21:37（北京时间）
+  - ⏳ **截止时间**：未公布（请以活动页面为准）
+  - ⛔ **状态**：来源不再列出
+  - 📅 **记录时间**：2026-12-31 07:47（北京时间）
+  - ℹ️ GamerPower 第三方活动；可能需领码、额外账号或满足地区条件。
 
 - **[Vampire Party (Steam) Giveaway](https://www.gamerpower.com/open/vampire-party-steam-giveaway)**
   - 📥 **加入时间**：2026-12-19 06:45（北京时间）
